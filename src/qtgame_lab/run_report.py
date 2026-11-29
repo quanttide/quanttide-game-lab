@@ -1,7 +1,7 @@
-"""三游戏报告跑批器：用真实模型（或离线桩）游玩并产出原始报告。
+"""报告跑批器：用真实模型（或离线桩）游玩并产出原始报告。
 
 用法：
-    uv run python -m qtgame_lab.run_report --game love|tycoon|war \\
+    uv run python -m qtgame_lab.run_report --game love \\
         [--profile <json>] [--max-steps N] [--out data/]
 
 输出（每游戏一目录）：
@@ -33,24 +33,20 @@ from .providers.openai_compat import OpenAICompatProvider
 from .trace import StepRecord, read_trace
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_FIXTURE = _REPO_ROOT / "fixtures" / "story.json"
+DEFAULT_FIXTURE = _REPO_ROOT / "tests" / "fixtures" / "story.json"
 ENV_PROVIDER = "QTGAME_LAB_PROVIDER"
 
 
 class StubProvider:
-    """离线桩 provider：优先选能推进回环的动作（开张 / 结束回合），否则选 0。
+    """离线桩 provider：总选第 0 号选项。
 
     只解析观察 JSON、不发任何请求；观察必须是合法 JSON（顺带当结构校验）。
     """
 
     def chat(self, messages: list[dict[str, str]]) -> str:
         observation = json.loads(messages[-1]["content"])
-        choices = observation.get("choices") or []
-        if not choices:
+        if not observation.get("choices"):
             raise ValueError("当前观察没有可选项，桩 provider 无法行动")
-        for index, choice in enumerate(choices):
-            if choice in ("开张", "结束回合"):
-                return str(index)
         return "0"
 
 
@@ -71,39 +67,19 @@ def _load_profile(path: str | None) -> PlayerProfile:
 def _build_game(name: str) -> Any:
     if name == "love":
         return StoryGame(DEFAULT_FIXTURE, route="storyHer")
-    if name == "tycoon":
-        from .adapters.tycoon import TycoonGame
-
-        return TycoonGame()
-    if name == "war":
-        from .adapters.war import WarGame
-
-        return WarGame()
     raise ValueError(f"未知游戏: {name}")
 
 
 def _game_label(name: str) -> tuple[str, str]:
     """(游戏名, 适配器与规则源说明)。"""
     if name == "love":
-        return "恋爱剧情", "qtgame_lab.game.StoryGame，规则源 fixtures/story.json（无适配简化）"
-    if name == "tycoon":
-        return "滁州夜市 · 串串摊", "qtgame_lab.adapters.tycoon.TycoonGame，规则源 fixtures/tycoon/game.js"
-    if name == "war":
-        return "战棋", "qtgame_lab.adapters.war.WarGame，规则源 fixtures/war/*.js"
+        return "恋爱剧情", "qtgame_lab.game.StoryGame，规则源 tests/fixtures/story.json（无适配简化）"
     raise ValueError(f"未知游戏: {name}")
 
 
 def _simplifications(name: str) -> tuple[str, ...]:
     if name == "love":
         return ()
-    if name == "tycoon":
-        from .adapters.tycoon import SIMPLIFICATIONS
-
-        return SIMPLIFICATIONS
-    if name == "war":
-        from .adapters.war import SIMPLIFICATIONS
-
-        return SIMPLIFICATIONS
     raise ValueError(f"未知游戏: {name}")
 
 
@@ -168,8 +144,8 @@ def render_report(
 
 
 def main(argv: list[str] | None = None, provider: ChatProvider | None = None) -> int:
-    parser = argparse.ArgumentParser(description="三游戏报告跑批器")
-    parser.add_argument("--game", required=True, choices=("love", "tycoon", "war"))
+    parser = argparse.ArgumentParser(description="报告跑批器")
+    parser.add_argument("--game", required=True, choices=("love",))
     parser.add_argument("--profile", default=None, help="玩家档案 JSON 路径")
     parser.add_argument("--max-steps", type=int, default=20)
     parser.add_argument("--out", default="data/", help="输出根目录")

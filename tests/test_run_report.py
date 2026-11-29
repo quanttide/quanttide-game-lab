@@ -1,4 +1,4 @@
-"""run_report 跑批器：桩 provider 下三个 --game 分支各落盘报告与轨迹。"""
+"""run_report 跑批器：桩 provider 下 --game love 落盘报告与轨迹。"""
 
 import pytest
 
@@ -7,7 +7,7 @@ from qtgame_lab.run_report import StubProvider
 from qtgame_lab.trace import read_trace
 
 
-@pytest.mark.parametrize("game_name", ["love", "tycoon", "war"])
+@pytest.mark.parametrize("game_name", ["love"])
 def test_main_writes_report_and_trace(tmp_path, game_name):
     rc = run_report.main(
         ["--game", game_name, "--out", str(tmp_path), "--max-steps", "20"],
@@ -38,14 +38,14 @@ def test_main_writes_report_and_trace(tmp_path, game_name):
 
 def test_rerun_overwrites_trace(tmp_path):
     """重跑同一目录：trace 从头落盘，不追加旧轨迹。"""
-    argv = ["--game", "tycoon", "--out", str(tmp_path), "--max-steps", "20"]
+    argv = ["--game", "love", "--out", str(tmp_path), "--max-steps", "20"]
     run_report.main(argv, provider=StubProvider())
-    first_lines = (tmp_path / "tycoon" / "trace.jsonl").read_text(encoding="utf-8")
+    first_lines = (tmp_path / "love" / "trace.jsonl").read_text(encoding="utf-8")
     run_report.main(argv, provider=StubProvider())
-    second_lines = (tmp_path / "tycoon" / "trace.jsonl").read_text(encoding="utf-8")
+    second_lines = (tmp_path / "love" / "trace.jsonl").read_text(encoding="utf-8")
 
     assert first_lines == second_lines
-    assert first_lines.count("\n") == len(read_trace(tmp_path / "tycoon" / "trace.jsonl"))
+    assert first_lines.count("\n") == len(read_trace(tmp_path / "love" / "trace.jsonl"))
 
 
 def test_build_provider_stub_from_env(monkeypatch):

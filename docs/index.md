@@ -17,7 +17,7 @@
 
 **已核事实（别重查）**：
 
-- 三局参数与原始报告在 `data/{love,tycoon,war}/`（report.md ＋ trace.jsonl，不过滤入仓）；love 四个场景决策拿完美结局、tycoon 80 步未终局、war 24 步超时判负。
+- 首轮三局参数与原始报告原在 `data/{love,tycoon,war}/`；本轮已移除 tycoon / war 的实现、fixtures 与数据（专心 qtgame-love），现仅存 `data/love/`（report.md ＋ trace.jsonl，不过滤入仓）；love 四个场景决策拿完美结局、tycoon 80 步未终局、war 24 步超时判负（后两局为首轮历史记录，数据已删）。
 - 位置偏好证据的核验方法：拿每步 `observation.choices` 对 `action` 求索引，数与指控比对。
 - 判定层已知三缺口（后续任务的依据）：finding 无「游戏问题 / 玩家问题」分类；无问题时无情感输出；`validate` 只验证据步存在、不验证据步支撑主张——本次核验是人肉做的，应进自动校验。
 

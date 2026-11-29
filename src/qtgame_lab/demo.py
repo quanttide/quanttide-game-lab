@@ -16,7 +16,7 @@ from .profile import PlayerProfile
 from .trace import read_trace
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_FIXTURE = _REPO_ROOT / "fixtures" / "story.json"
+DEFAULT_FIXTURE = _REPO_ROOT / "tests" / "fixtures" / "story.json"
 DEFAULT_TRACE = "demo_trace.jsonl"
 
 

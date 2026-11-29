@@ -24,7 +24,7 @@ class Game(Protocol):
 
 
 class StoryGame:
-    """从 fixtures/story.json 驱动的文字剧情游戏。
+    """从 tests/fixtures/story.json 驱动的文字剧情游戏。
 
     节点分两类：纯叙事节点（lines + next）自动播放；选择节点（prompt +
     choices）等玩家动作。选项的 heart/cr/need/lost/reply/next 等机制字段
