@@ -27,6 +27,22 @@ uv run python -m qtgame_lab.demo
 
 离线运行（桩 provider，不发任何网络请求）：按示例档案玩 `fixtures/story.json`，轨迹写入 `demo_trace.jsonl`，stdout 尾部打印结论行；可传入参数指定轨迹路径。
 
+## 跑报告
+
+```bash
+QTGAME_LAB_PROVIDER=stub uv run python -m qtgame_lab.run_report --game tycoon
+```
+
+离线桩跑批（不发网络请求）；`--game love|tycoon|war`，模型配置走环境变量。报告与轨迹落 `data/<game>/report.md` 与 `data/<game>/trace.jsonl`。
+
+## 支持的游戏
+
+| 游戏 | 玩法 | 适配器 | 简化说明入口 |
+| --- | --- | --- | --- |
+| love（恋爱剧情） | 文字剧情选项 | `qtgame_lab.game.StoryGame` | 无适配简化；规则源 `fixtures/story.json`，出处见 [fixtures/README.md](./fixtures/README.md) |
+| tycoon（滁州夜市 · 串串摊） | 7 天定价 / 买线索 / 备货 / 开张经营 | `qtgame_lab.adapters.tycoon.TycoonGame` | 模块 docstring 与运行时常量 `SIMPLIFICATIONS`（报告「适配器简化说明」段原样带出）；规则源 `fixtures/tycoon/game.js` |
+| war（战棋） | hex 移动 → 攻击 → 敌方回合 | `qtgame_lab.adapters.war.WarGame` | 同上 `SIMPLIFICATIONS`；规则源 `fixtures/war/*.js` |
+
 ## 结构
 
 - `src/qtgame_lab/profile.py`：玩家档案，情感反馈偏好、机制偏好、能力基线三组字段与 JSON 互转。
@@ -34,6 +50,8 @@ uv run python -m qtgame_lab.demo
 - `src/qtgame_lab/judge.py`：`Finding`、`Judgment` 与证据步校验。
 - `src/qtgame_lab/agent.py`：OODA 单步循环（observe、orient、act）与 `run`。
 - `src/qtgame_lab/game.py`：`Game` 协议与剧本 fixture 驱动的 `StoryGame`。
+- `src/qtgame_lab/adapters/`：`TycoonGame`（串串摊）与 `WarGame`（战棋）适配器，在 `Game` 协议下复刻既有规则。
+- `src/qtgame_lab/run_report.py`：三游戏报告跑批器，桩或真实模型游玩并落盘报告与轨迹。
 - `src/qtgame_lab/providers/`：`ChatProvider` 接口与 OpenAI 兼容实现，配置走环境变量。
 - `fixtures/`：剧本 fixture，出处与拷贝日期见 [fixtures/README.md](./fixtures/README.md)。
 
